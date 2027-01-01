@@ -4,6 +4,7 @@
 - Create a collage of album art by searching through the iTunes Search API (no API key required)
 - Customize number of rows, columns, album art dimensions, background color and margins (all settings update live, no "Go" button needed)
 - Seamless grid: no borders or gaps between album covers, centered on the screen
+- Add covers from an iTunes search, by uploading or dragging an image file, or from a direct image URL
 - Download the collage as a PNG
 - Randomly shuffle artwork around ("Shuffle Images" button)
 - Drag and drop albums to move them around (dropping on another cell swaps them)

@@ -68,7 +68,7 @@ function buildGrid() {
 				img.src = s.src;
 				if (s.title) { img.title = s.title; }
 			}
-			img.addEventListener("click", getIMG.bind(null, i, j));
+			img.addEventListener("click", function () { openDialog(this); });
 			enableDragAndDrop(img);
 			cell.appendChild(img);
 		}
@@ -76,15 +76,48 @@ function buildGrid() {
 	applyStyle();
 }
 
-// ---------- Album search (iTunes Search API) ----------
+// ---------- Add album art dialog ----------
 
-window.getIMG = function (i, j) {
-	var searchterm = prompt("Search for an album (artist and/or album name):");
-	if (searchterm === null || searchterm.trim() === "") { return; }
+var currentImg = null; // grid cell being edited
 
-	var img = $(i + "," + j);
-	var url = "https://itunes.apple.com/search?entity=album&limit=5&term=" +
-		encodeURIComponent(searchterm.trim());
+function setCover(img, src, title) {
+	img.src = src;
+	if (title) { img.title = title; } else { img.removeAttribute("title"); }
+}
+
+function setStatus(id, msg, isError) {
+	var el = $(id);
+	el.textContent = msg || "";
+	el.classList.toggle("error", !!isError);
+}
+
+function openDialog(img) {
+	currentImg = img;
+	$("searchTerm").value = "";
+	$("imageUrl").value = "";
+	$("searchResults").innerHTML = "";
+	setStatus("searchStatus", "");
+	setStatus("urlStatus", "");
+	$("albumDialog").showModal();
+	$("searchTerm").focus();
+}
+
+function closeDialog() {
+	$("albumDialog").close();
+	currentImg = null;
+}
+
+function applyAndClose(src, title) {
+	if (currentImg) { setCover(currentImg, src, title); }
+	closeDialog();
+}
+
+// 1) Search on iTunes
+function searchItunes(term) {
+	var url = "https://itunes.apple.com/search?entity=album&limit=12&term=" + encodeURIComponent(term);
+	var box = $("searchResults");
+	box.innerHTML = "";
+	setStatus("searchStatus", "Searching...");
 
 	fetch(url)
 		.then(function (res) {
@@ -94,17 +127,136 @@ window.getIMG = function (i, j) {
 		.then(function (data) {
 			var results = (data.results || []).filter(function (r) { return r.artworkUrl100; });
 			if (results.length === 0) {
-				alert("No albums found for \"" + searchterm + "\".");
+				setStatus("searchStatus", "No albums found for \"" + term + "\".", true);
 				return;
 			}
-			img.src = results[0].artworkUrl100.replace("100x100bb", "600x600bb");
-			img.title = results[0].artistName + " - " + results[0].collectionName;
+			setStatus("searchStatus", "Click a cover to use it.");
+			results.forEach(function (r) {
+				var btn = document.createElement("button");
+				btn.type = "button";
+				btn.className = "result";
+				var thumb = document.createElement("img");
+				thumb.src = r.artworkUrl100;
+				thumb.alt = "";
+				var name = document.createElement("span");
+				name.textContent = r.collectionName;
+				var artist = document.createElement("span");
+				artist.className = "artist";
+				artist.textContent = r.artistName;
+				btn.appendChild(thumb);
+				btn.appendChild(name);
+				btn.appendChild(artist);
+				btn.addEventListener("click", function () {
+					applyAndClose(r.artworkUrl100.replace("100x100bb", "600x600bb"),
+						r.artistName + " - " + r.collectionName);
+				});
+				box.appendChild(btn);
+			});
 		})
 		.catch(function (err) {
 			console.error(err);
-			alert("Error while searching for the album: " + err.message);
+			setStatus("searchStatus", "Error while searching: " + err.message, true);
 		});
-};
+}
+
+// 2) Upload from the file system (resized to keep the page light)
+var MAX_UPLOAD_SIDE = 800;
+
+function fileToDataUrl(file) {
+	return new Promise(function (resolve, reject) {
+		if (!file || file.type.indexOf("image/") !== 0) {
+			reject(new Error("That file is not an image."));
+			return;
+		}
+		var reader = new FileReader();
+		reader.onerror = function () { reject(new Error("The file could not be read.")); };
+		reader.onload = function () {
+			var im = new Image();
+			im.onerror = function () { reject(new Error("The image could not be decoded.")); };
+			im.onload = function () {
+				var scale = Math.min(1, MAX_UPLOAD_SIDE / Math.max(im.naturalWidth, im.naturalHeight));
+				var c = document.createElement("canvas");
+				c.width = Math.round(im.naturalWidth * scale);
+				c.height = Math.round(im.naturalHeight * scale);
+				c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+				resolve(c.toDataURL("image/jpeg", 0.92));
+			};
+			im.src = reader.result;
+		};
+		reader.readAsDataURL(file);
+	});
+}
+
+function handleFile(file, img, fromDialog) {
+	fileToDataUrl(file)
+		.then(function (dataUrl) {
+			setCover(img, dataUrl, file.name);
+			if (fromDialog) { closeDialog(); }
+		})
+		.catch(function (err) {
+			if (fromDialog) { setStatus("searchStatus", err.message, true); } else { alert(err.message); }
+		});
+}
+
+// 3) Load from a direct URL (must allow cross-origin use so the PNG export keeps working)
+function loadFromUrl(url) {
+	setStatus("urlStatus", "Loading...");
+	var im = new Image();
+	im.crossOrigin = "anonymous";
+	im.onload = function () {
+		setStatus("urlStatus", "");
+		applyAndClose(url, url.split("/").pop().split("?")[0]);
+	};
+	im.onerror = function () {
+		setStatus("urlStatus", "The image could not be loaded. Check the URL; the site may also block use from other pages.", true);
+	};
+	im.src = url;
+}
+
+function initDialog() {
+	var dlg = $("albumDialog");
+	var zone = $("dropzone");
+
+	$("dialogClose").addEventListener("click", closeDialog);
+	dlg.addEventListener("click", function (e) { if (e.target === dlg) { closeDialog(); } }); // backdrop
+
+	$("searchForm").addEventListener("submit", function (e) {
+		e.preventDefault();
+		var term = $("searchTerm").value.trim();
+		if (term) { searchItunes(term); }
+	});
+
+	$("urlForm").addEventListener("submit", function (e) {
+		e.preventDefault();
+		var url = $("imageUrl").value.trim();
+		if (!/^https?:\/\//i.test(url)) {
+			setStatus("urlStatus", "Enter a full URL starting with http:// or https://", true);
+			return;
+		}
+		loadFromUrl(url);
+	});
+
+	zone.addEventListener("click", function () { $("fileInput").click(); });
+	zone.addEventListener("keydown", function (e) {
+		if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("fileInput").click(); }
+	});
+	$("fileInput").addEventListener("change", function () {
+		var f = this.files[0];
+		this.value = "";
+		if (f && currentImg) { handleFile(f, currentImg, true); }
+	});
+	["dragenter", "dragover"].forEach(function (t) {
+		zone.addEventListener(t, function (e) { e.preventDefault(); zone.classList.add("dragover"); });
+	});
+	["dragleave", "drop"].forEach(function (t) {
+		zone.addEventListener(t, function () { zone.classList.remove("dragover"); });
+	});
+	zone.addEventListener("drop", function (e) {
+		e.preventDefault();
+		var f = e.dataTransfer.files[0];
+		if (f && currentImg) { handleFile(f, currentImg, true); }
+	});
+}
 
 // ---------- Shuffle ----------
 
@@ -146,14 +298,26 @@ function enableDragAndDrop(img) {
 		dragSourceId = null;
 	});
 
+	function hasFiles(e) {
+		return Array.prototype.indexOf.call(e.dataTransfer.types || [], "Files") !== -1;
+	}
+
 	img.addEventListener("dragover", function (e) {
-		if (dragSourceId === null) { return; }
+		if (dragSourceId === null && !hasFiles(e)) { return; }
 		e.preventDefault();
-		e.dataTransfer.dropEffect = "move";
+		e.dataTransfer.dropEffect = dragSourceId === null ? "copy" : "move";
+		if (dragSourceId === null) { img.classList.add("filedrop"); }
 	});
+
+	img.addEventListener("dragleave", function () { img.classList.remove("filedrop"); });
 
 	img.addEventListener("drop", function (e) {
 		e.preventDefault();
+		img.classList.remove("filedrop");
+		if (dragSourceId === null && hasFiles(e)) { // image file dropped from the computer
+			handleFile(e.dataTransfer.files[0], img, false);
+			return;
+		}
 		if (dragSourceId === null || dragSourceId === img.id) { return; }
 		swapImages($(dragSourceId), img);
 	});
@@ -230,5 +394,6 @@ document.addEventListener("DOMContentLoaded", function () {
 
 	readStyleSettings();
 	onColorText();
+	initDialog();
 	buildGrid();
 });
