@@ -15,12 +15,12 @@
 - **Removed dependencies and secrets:** deleted the 1.4 MB Browserify `bundle.js` (which contained the `lastfmapi` library and the hardcoded Last.fm `api_key`/`secret`). `index.html` now loads `albumart.js` directly.
 - **Error handling:** handles cancelled prompts, empty search results and network/HTTP errors with user-facing messages instead of uncaught exceptions. Covers are requested at 600x600.
 - **Grid layout:** removed borders and spacing between images (fixed the invalid CSS `border` declaration) and centered the collage vertically and horizontally.
-- **Album Art Size:** the input field is now actually applied to the grid.
+- **Album Art Size:** the input field is now actually applied to the grid.
 - **Redesigned UI:** modern, responsive interface based on the layout of the original app (header with instructions, settings panel, collage area, footer with credits), with all settings always visible and applied live. All texts are in English.
 - **New features:** "Shuffle Images", drag and drop, background color, margins and a "Download PNG" button that exports the collage as `collage.png` using a canvas.
 - **Code cleanup:** removed accidental globals, replaced inline `onclick` attributes with `addEventListener`, added `<meta charset="utf-8">`.
 
 # Additional features to be added
 - User profiles, saving/sharing collages
-- Autogenerate collages based on Spotify/etc music listening history
-- Embedded Spotify player
+- Import playlists from music services or from export files to automatically generate collages
+- Embedded music player
