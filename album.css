@@ -201,3 +201,68 @@ dialog::backdrop { background: rgba(15, 23, 42, 0.55); }
 
 /* Highlight a cell while a file is dragged over it */
 #albums img.filedrop { outline: 3px solid var(--accent); outline-offset: -3px; }
+
+/* Batch add dialog */
+#batchDrop {
+	padding: 20px 16px; text-align: center; cursor: pointer;
+	border: 2px dashed #9ca3af; border-radius: 10px; background: #f9fafb; color: var(--muted);
+	transition: background 0.2s, border-color 0.2s;
+}
+#batchDrop p { margin: 2px 0; }
+#batchDrop .small { font-size: 0.75rem; }
+#batchDrop:hover, #batchDrop:focus-visible, #batchDrop.dragover {
+	border-color: var(--accent); background: #ecfdf5; color: var(--accent-dark); outline: none;
+}
+
+.batch-list { list-style: none; margin: 12px 0; padding: 0; max-height: 240px; overflow-y: auto; }
+.batch-list:empty { display: none; }
+.batch-item {
+	display: flex; align-items: center; gap: 10px; padding: 6px 8px; margin-bottom: 4px;
+	border: 1px solid var(--line); border-radius: 8px; background: #fff; cursor: grab;
+}
+.batch-item.dragging { opacity: 0.4; }
+.batch-item.over { border-color: var(--accent); box-shadow: 0 -2px 0 var(--accent); }
+.batch-item .num { width: 1.6em; text-align: right; font-size: 0.75rem; color: var(--muted); }
+.batch-item .thumb { width: 40px; height: 40px; border-radius: 4px; object-fit: cover; background: rgba(128,128,128,0.15); flex: none; }
+.batch-item .name { flex: 1; min-width: 0; font-size: 0.85rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.batch-item .state { font-size: 0.75rem; color: var(--muted); }
+.batch-item .state.error { color: #dc2626; }
+.batch-item .icon-btn { font-size: 1.3rem; }
+
+.batch-options { margin: 8px 0 0; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; }
+.batch-options legend { padding: 0 6px; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.4px; color: var(--muted); }
+.batch-options label { display: block; padding: 3px 0; font-size: 0.9rem; cursor: pointer; }
+
+.dialog-foot { display: flex; justify-content: flex-end; gap: 10px; margin-top: 12px; }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* Batch: tabs, text list, review rows */
+.tabs { display: flex; gap: 4px; margin-bottom: 12px; border-bottom: 1px solid var(--line); }
+.tab {
+	padding: 8px 16px; border: none; border-bottom: 3px solid transparent; background: none;
+	font: inherit; font-weight: 600; color: var(--muted); cursor: pointer;
+}
+.tab:hover { color: var(--ink); }
+.tab.active { color: var(--accent-dark); border-bottom-color: var(--accent); }
+
+#batchText {
+	width: 100%; padding: 10px 12px; font: inherit; font-size: 0.9rem; resize: vertical;
+	border: 2px dashed #9ca3af; border-radius: 10px; background: #f9fafb; color: var(--ink);
+}
+#batchText:focus { outline: 2px solid var(--accent); outline-offset: 1px; background: #fff; }
+#batchText.dragover { border-color: var(--accent); background: #ecfdf5; }
+.text-actions { align-items: center; margin-top: 8px; display: flex; gap: 8px; }
+.text-actions .spacer { flex: 1; }
+.hint { margin: 8px 0 0; font-size: 0.75rem; color: var(--muted); }
+
+.batch-item { flex-wrap: wrap; }
+.batch-item .name { display: flex; flex-direction: column; }
+.batch-item .name .main { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.batch-item .name .sub { font-size: 0.72rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.link-btn { border: none; background: none; padding: 2px 4px; font: inherit; font-size: 0.8rem; font-weight: 600; color: var(--accent-dark); cursor: pointer; }
+.link-btn:hover { text-decoration: underline; }
+.alts { flex-basis: 100%; display: grid; grid-template-columns: repeat(auto-fill, minmax(90px, 1fr)); gap: 8px; padding: 6px 0 2px 34px; cursor: default; }
+.alts .result.selected { border-color: var(--accent); }
+
+/* Make sure the hidden attribute always wins over other display rules */
+[hidden] { display: none !important; }

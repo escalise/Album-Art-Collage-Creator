@@ -4,7 +4,7 @@
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<title>Album Art Collage Maker</title>
-	<link href="album.css" rel="stylesheet" type="text/css">
+	<link href="album.css?v=3" rel="stylesheet" type="text/css">
 </head>
 <body>
 	<header id="header">
@@ -43,6 +43,7 @@
 			</div>
 			<div class="actions">
 				<button type="button" id="shuffleBtn" class="btn btn-secondary">Shuffle Images</button>
+				<button type="button" id="batchBtn" class="btn btn-secondary">Batch Add</button>
 				<button type="button" id="downloadBtn" class="btn btn-primary">Download PNG</button>
 			</div>
 		</section>
@@ -89,6 +90,56 @@
 		</section>
 	</dialog>
 
+	<dialog id="batchDialog" aria-labelledby="batchTitle">
+		<div class="dialog-head">
+			<h2 id="batchTitle">Batch add covers</h2>
+			<button type="button" id="batchClose" class="icon-btn" aria-label="Close">&times;</button>
+		</div>
+
+		<div class="tabs" role="tablist">
+			<button type="button" class="tab active" id="tabImages" role="tab" aria-selected="true">Images</button>
+			<button type="button" class="tab" id="tabText" role="tab" aria-selected="false">Text list</button>
+		</div>
+
+		<div id="panelImages">
+			<div id="batchDrop" tabindex="0" role="button" aria-label="Choose or drop several image files">
+				<p><b>Drag several images here</b> or click to choose files</p>
+				<p class="small">JPG, PNG, GIF or WebP</p>
+			</div>
+			<input type="file" id="batchFiles" accept="image/*" multiple hidden>
+		</div>
+
+		<div id="panelText" hidden>
+			<textarea id="batchText" rows="6" placeholder="One album per line, for example:&#10;Pink Floyd - The Dark Side of the Moon&#10;Abbey Road&#10;Daft Punk, Random Access Memories&#10;&#10;Paste text here, drop a .txt/.csv file on this box, or use the button below."></textarea>
+			<div class="row text-actions">
+				<button type="button" id="textFileBtn" class="btn btn-secondary">Load .txt / .csv file</button>
+				<input type="file" id="textFile" accept=".txt,.csv,text/plain,text/csv" hidden>
+				<span class="spacer"></span>
+				<button type="button" id="textCancel" class="btn btn-secondary" hidden>Cancel search</button>
+				<button type="button" id="textSearch" class="btn btn-primary">Search covers</button>
+			</div>
+			<p class="small hint">Empty lines and lines starting with # are ignored. Up to 100 lines per search.</p>
+		</div>
+
+		<p class="small hint">Review the list below: drag the items to change their order (it is the order they will be placed in).</p>
+
+		<ul id="batchList" class="batch-list"></ul>
+
+		<fieldset class="batch-options">
+			<legend>Placement</legend>
+			<label><input type="radio" name="placement" value="fill" checked> Fill empty cells (keeps existing covers)</label>
+			<label><input type="radio" name="placement" value="replace"> Replace all, starting from the first cell</label>
+			<label><input type="checkbox" id="autoRows" checked> Add rows if there are not enough cells</label>
+		</fieldset>
+
+		<p id="batchSummary" class="status" role="status"></p>
+
+		<div class="dialog-foot">
+			<button type="button" id="batchCancel" class="btn btn-secondary">Cancel</button>
+			<button type="button" id="batchApply" class="btn btn-primary" disabled>Add covers</button>
+		</div>
+	</dialog>
+
 	<footer>
 		<p>
 			Based on
@@ -101,6 +152,6 @@
 		<p class="small">Source code of this fork: <a href="https://github.com/escalise/Album-Art-Collage-Creator" target="_blank" rel="noopener">github.com/escalise/Album-Art-Collage-Creator</a></p>
 	</footer>
 
-	<script src="albumart.js"></script>
+	<script src="albumart.js?v=3"></script>
 </body>
 </html>
