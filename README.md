@@ -19,6 +19,7 @@
 - **Album Art Size:** the input field is now actually applied to the grid.
 - **Redesigned UI:** modern, responsive interface based on the layout of the original app (header with instructions, settings panel, collage area, footer with credits), with all settings always visible and applied live. All texts are in English.
 - **New features:** "Shuffle Images", drag and drop, background color, margins and a "Download PNG" button that exports the collage as `collage.png` using a canvas.
+- **Add album art dialog:** the browser `prompt()` was replaced by a modal dialog with three ways to add a cover: pick from up to 12 iTunes search results, upload or drag and drop an image file (also works by dropping a file directly on a grid cell), or load an image from a direct URL (the host must allow cross-origin use so the PNG export keeps working).
 - **Code cleanup:** removed accidental globals, replaced inline `onclick` attributes with `addEventListener`, added `<meta charset="utf-8">`.
 
 # Additional features to be added
